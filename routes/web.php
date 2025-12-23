@@ -44,11 +44,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
         
         // AJAX Helpers
         Route::get('/ajax/organizations/{organization}/locations', function (\App\Models\Organization $organization) {
-            return $organization->locations()->orderBy('name')->get(['id', 'name', 'type']);
+            return $organization->locations()->orderBy('name')->get()->map(function($loc) {
+                return [
+                    'id' => $loc->id,
+                    'name' => $loc->name,
+                    'type' => $loc->type
+                ];
+            });
         })->name('ajax.org.locations');
 
         Route::get('/ajax/accounts/{account}/locations', function (\App\Models\Account $account) {
-            return $account->locations()->orderBy('name')->get(['locations.id', 'locations.name', 'locations.type']);
+            return $account->locations()->orderBy('name')->get()->map(function($loc) {
+                return [
+                    'id' => $loc->id,
+                    'name' => $loc->name,
+                    'type' => $loc->type
+                ];
+            });
         })->name('ajax.account.locations');
 
         Route::get('/ajax/accounts/{account}/active-subscriptions', [\App\Http\Controllers\Admin\UsageController::class, 'getAccountSubscriptions'])->name('ajax.account.subscriptions');

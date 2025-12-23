@@ -108,6 +108,13 @@ class LocationController extends Controller
         if($request->has('exclude_id')) {
             $query->where('id', '!=', $request->exclude_id);
         }
-        return response()->json($query->orderBy('name')->get(['id', 'name']));
+        $locations = $query->orderBy('name')->get();
+
+        return response()->json($locations->map(function($loc) {
+            return [
+                'id' => $loc->id,
+                'name' => $loc->name
+            ];
+        }));
     }
 }
